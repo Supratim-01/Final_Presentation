@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Graphics: Projections, Illumination, Color &amp; Key-frame Animation</title>
+
+  <!-- Distinctive Typography (Space Grotesk + Plus Jakarta Sans + JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fixed 16:9 Presentation Viewport & Stage (from frontend-slides) -->
+  <div class="deck-viewport" id="deckViewport" tabindex="0" role="region" aria-label="Scrollable 16:9 computer graphics lecture">
+    <div class="deck-scroll-space" id="deckScrollSpace" aria-hidden="true"></div>
+    <div class="deck-stage" id="deckStage">
+
+      <!-- Top Navigation Bar -->
+      <header class="topbar" id="topbar">
+        <div class="brand">
+          <div class="brand-badge">CG</div>
+          <div>
+            <div class="brand-title">Computer Graphics</div>
+            <div class="brand-sub">Projection · Light · Color</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Module Navigation">
+          <button class="nav-tab active" data-module="projections" data-tip="Explore orthographic, axonometric, oblique, and perspective projection (Key: 1)">
+            <span class="tab-num">01</span> Projection
+          </button>
+          <button class="nav-tab" data-module="illumination" data-tip="Explore ambient, diffuse, specular, Phong, Warn, and tone techniques (Key: 2)">
+            <span class="tab-num">02</span> Illumination
+          </button>
+          <button class="nav-tab" data-module="colors" data-tip="Open the color lab for RGB, YIQ, HSV, and CMY (Key: 3)">
+            <span class="tab-num">03</span> Color Lab
+          </button>
+          <button class="nav-tab" data-module="animation" data-tip="Open the key-frame animation lab (Key: 4)"><span class="tab-num">04</span> Key-frame</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="btn-back-lesson" class="icon-btn hidden" type="button" data-tip="Return to the lesson explanation">Back to Lesson</button>
+          <button id="btn-teacher" class="icon-btn active-toggle" data-tip="Show/Hide Teacher's Easy Step-by-Step Guide (Key: T)">
+            Guide
+          </button>
+          <button id="btn-notes" class="icon-btn" data-tip="Open Complete Quick-Reference Summary (Key: N)">
+            Notes
+          </button>
+          <button id="btn-hide-ui" class="icon-btn" data-tip="Hide Panels for Full 3D Canvas Focus (Key: H)">
+            <span id="hide-ui-label">Hide UI</span>
+          </button>
+          <button id="btn-lab-expand" class="icon-btn lab-expand-btn" type="button" aria-pressed="false" data-tip="Widen the lab controls and enlarge lab text">↔ Enlarge Lab</button>
+          <button id="btn-fullscreen" class="icon-btn primary-outline" data-tip="Open the fitted 16:9 projector view (Key: F)">
+            Projector
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="main-stage" id="main-stage">
+
+        <!-- Teacher's Easy-to-Understand Step-by-Step Banner -->
+        <section id="teacher-banner" class="glass-panel teacher-banner">
+          <div class="teacher-banner-head">
+            <div class="teacher-title-row">
+              <span class="teacher-pill" id="teacher-slide-badge">LESSON 1 / 17</span>
+              <h1 id="teacher-slide-heading">Before We Begin: What Is Projection?</h1>
+              <span class="teacher-analogy-tag" id="teacher-analogy">Analogy: A camera maps a 3D room onto a flat photograph</span>
+            </div>
+            <div class="teacher-banner-actions">
+              <button id="btn-open-lab" class="chip-btn lab-open-btn" type="button" data-tip="Open the interactive lab for this lesson">Open Lab ↓</button>
+              <button id="btn-teacher-collapse" class="chip-btn" type="button" data-tip="Compact or expand the lesson explanation">Compact</button>
+              <button id="btn-super-expand" class="chip-btn super-expand-btn" type="button" aria-pressed="false" data-tip="Make all slide text much larger for viewing from the back of a room">Super Expand</button>
+            </div>
+          </div>
+          <div class="teacher-banner-body" id="teacher-banner-body">
+            <div class="teacher-summary">
+              <p id="teacher-summary">Projection maps points in a 3D scene onto a 2D view plane. The ray’s intersection with the plane becomes a point in the image.</p>
+              <div class="teacher-why"><strong>Why it matters</strong><p id="teacher-why">Screens, projectors, and pages are flat. The projection method decides whether the image keeps measurements accurate or makes depth look natural.</p></div>
+            </div>
+            <ol class="teacher-steps" id="teacher-steps"><li><strong>Step 1:</strong> Start with a point P somewhere in the 3D world.</li><li><strong>Step 2:</strong> Send a projector ray from P toward the view plane.</li><li><strong>Step 3:</strong> Mark the intersection P′ on the plane to form the 2D picture.</li></ol>
+            <div class="teacher-try" id="teacher-try"><strong>Try this:</strong> Compare the house and 2D result. Switch Orthographic and Perspective to see the mapping change.</div>
+          </div>
+          <section class="projection-taxonomy hidden" id="projection-taxonomy" aria-label="Types of projection tree">
+            <h2>Types of Projection</h2>
+            <div class="projection-tree" role="tree" aria-label="Projection type hierarchy">
+              <div class="projection-root" role="treeitem" aria-level="1">3D Projection</div>
+              <div class="projection-tree-branches" role="group">
+                <div class="projection-tree-branch" role="group">
+                  <div class="projection-node" role="treeitem" aria-level="2">Parallel Projection</div>
+                  <div class="projection-leaves" role="group">
+                    <span class="projection-leaf" role="treeitem" aria-level="3"><strong>Orthographic</strong><small>Multiview · Axonometric (iso / di / trimetric)</small></span>
+                    <span class="projection-leaf" role="treeitem" aria-level="3"><strong>Oblique</strong><small>Cavalier · Cabinet</small></span>
+                  </div>
+                </div>
+                <div class="projection-tree-branch" role="group">
+                  <div class="projection-node" role="treeitem" aria-level="2">Perspective Projection</div>
+                  <div class="projection-leaves" role="group">
+                    <span class="projection-leaf" role="treeitem" aria-level="3"><strong>1-point</strong><small>one vanishing point</small></span>
+                    <span class="projection-leaf" role="treeitem" aria-level="3"><strong>2-point</strong><small>two vanishing points</small></span>
+                    <span class="projection-leaf" role="treeitem" aria-level="3"><strong>3-point</strong><small>three vanishing points</small></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div class="teacher-tradeoffs" id="teacher-tradeoffs" aria-label="Topic advantages and disadvantages">
+            <div class="teacher-tradeoff advantage"><strong>Advantage</strong><p id="teacher-advantage">Maps any 3D scene to a flat image with a clear rule.</p></div>
+            <div class="teacher-tradeoff disadvantage"><strong>Disadvantage</strong><p id="teacher-disadvantage">Depth is reduced, so the image can hide how far apart points are.</p></div>
+          </div>
+        </section>
+
+        <!-- Stacked Interactive Modules (visibility-based so WebGL canvases never collapse) -->
+        <div class="stage-content" id="stage-content">
+
+          <!-- ==================== MODULE 1: 3D PROJECTIONS ==================== -->
+          <section id="module-projections" class="module slide active visible" tabindex="0" role="region" aria-label="Scrollable projection lesson slide">
+            <div class="workspace-split">
+              <!-- Left Controls Sidebar -->
+              <aside class="glass-panel sidebar-controls reveal" tabindex="0" role="region" aria-label="Scrollable module controls; scroll to reach every option">
+                <div class="panel-section">
+                  <div class="section-title">Step 1 · Choose Projection Type</div>
+                  <div class="segmented-4" id="proj-type-group">
+                    <button class="seg-btn active" data-proj="orthographic" data-tip="Parallel rays hit the screen at 90 degrees.">Orthographic</button>
+                    <button class="seg-btn" data-proj="axonometric" data-tip="Parallel projection showing multiple principal axes.">Axonometric</button>
+                    <button class="seg-btn" data-proj="oblique" data-tip="Parallel rays hit the screen at an angle so you see front + depth together.">Oblique</button>
+                    <button class="seg-btn" data-proj="perspective" data-tip="Rays meet at your eye (COP). Far objects look smaller — just like real life!">Perspective</button>
+                  </div>
+                </div>
+
+                <!-- Orthographic Sub-controls -->
+                <div class="panel-section proj-subpanel" id="sub-orthographic">
+                  <div class="section-title">Step 2 · Pick Camera Angle</div>
+                  <div class="btn-grid-4">
+                    <button class="chip-btn active" data-ortho="iso" data-tip="Isometric: Tilted equally so you see 3 faces at once">Iso</button>
+                    <button class="chip-btn" data-ortho="front" data-tip="Front View: Looks straight at the front wall">Front</button>
+                    <button class="chip-btn" data-ortho="top" data-tip="Top View: Looks straight down from the sky">Top</button>
+                    <button class="chip-btn" data-ortho="side" data-tip="Side View: Looks straight at the side wall">Side</button>
+                  </div>
+                  <p class="hint-text">Rays hit the screen at $90^\circ$. Great for engineering blueprints because measurements stay exact.</p>
+                </div>
+
+                <!-- Oblique Sub-controls -->
+                <div class="panel-section proj-subpanel hidden" id="sub-oblique">
+                  <div class="section-title">Step 2 · Cavalier vs. Cabinet</div>
+                  <div class="btn-grid-2">
+                    <button class="chip-btn active" id="btn-cavalier" data-tip="Cavalier: Depth drawn at 100% full length (45° ray angle, f = 1)">Cavalier (f = 1)</button>
+                    <button class="chip-btn" id="btn-cabinet" data-tip="Cabinet: Depth drawn at 50% half length (63.4° ray angle, f = 0.5)">Cabinet (f = 0.5)</button>
+                  </div>
+                  <div class="control-row">
+                    <label for="oblique-f" data-tip="How much depth shrinks: 1.0 = full length, 0.5 = half length">
+                      Depth Factor (f) <span class="val-badge" id="oblique-f-val">1.00</span>
+                    </label>
+                    <input type="range" id="oblique-f" min="0.1" max="1.2" step="0.05" value="1.0" />
+                  </div>
+                  <div class="control-row">
+                    <label for="oblique-alpha" data-tip="Direction angle of depth lines on the 2D screen">
+                      Depth Angle (α) <span class="val-badge" id="oblique-alpha-val">45°</span>
+                    </label>
+                    <input type="range" id="oblique-alpha" min="0" max="360" step="5" value="45" />
+                  </div>
+                </div>
+
+                <!-- Perspective Sub-controls -->
+                <div class="panel-section proj-subpanel hidden" id="sub-perspective">
+                  <div class="section-title">Step 2 · Vanishing Points</div>
+                  <div class="segmented-3" id="persp-points-group">
+                    <button class="seg-btn active" data-vp="1" data-tip="1-Point: Only depth lines meet at 1 Vanishing Point">1-Point</button>
+                    <button class="seg-btn" data-vp="2" data-tip="2-Point: Left &amp; right walls meet at 2 Horizon Vanishing Points">2-Point</button>
+                    <button class="seg-btn" data-vp="3" data-tip="3-Point: Width, depth &amp; height all meet at 3 Vanishing Points">3-Point</button>
+                  </div>
+                  <div class="control-row">
+                    <label for="persp-d" data-tip="Distance d from your Eye (COP) to the Screen">
+                      Eye Distance (d) <span class="val-badge" id="persp-d-val">4.5</span>
+                    </label>
+                    <input type="range" id="persp-d" min="2.2" max="9.0" step="0.1" value="4.5" />
+                  </div>
+                  <div class="control-row">
+                    <label for="persp-fov" data-tip="Zoom / Field of View on the 2D screen">
+                      Screen FOV <span class="val-badge" id="persp-fov-val">52°</span>
+                    </label>
+                    <input type="range" id="persp-fov" min="25" max="85" step="1" value="52" />
+                  </div>
+                </div>
+
+                <!-- Visual Aids & Translation -->
+                <div class="panel-section">
+                  <div class="section-title">Step 3 · Visual Helpers &amp; Move</div>
+                  <div class="toggle-list">
+                    <label class="toggle-item" data-tip="Show dashed rays connecting 3D corners to the screen">
+                      <input type="checkbox" id="toggle-rays" checked />
+                      <span>Dashed Projection Rays</span>
+                    </label>
+                    <label class="toggle-item" data-tip="Show Vanishing Points &amp; Horizon Line in Perspective">
+                      <input type="checkbox" id="toggle-vp" checked />
+                      <span>Vanishing Points &amp; Horizon</span>
+                    </label>
+                    <label class="toggle-item" data-tip="Switch between 3D House and Cube-Pyramid">
+                      <input type="checkbox" id="toggle-model-shape" />
+                      <span>Use Cube-Pyramid Shape</span>
+                    </label>
+                  </div>
+                  <div class="control-row compact">
+                    <label for="trans-x" data-tip="Move object Left / Right (tx)">Move X ($t_x$) <span class="val-badge" id="trans-x-val">0.0</span></label>
+                    <input type="range" id="trans-x" min="-1.5" max="1.5" step="0.1" value="0" />
+                  </div>
+                  <div class="control-row compact">
+                    <label for="trans-y" data-tip="Move object Down / Up (ty)">Move Y ($t_y$) <span class="val-badge" id="trans-y-val">0.0</span></label>
+                    <input type="range" id="trans-y" min="-1.2" max="1.2" step="0.1" value="0" />
+                  </div>
+                  <div class="control-row compact">
+                    <label for="trans-z" data-tip="Move Closer / Farther (tz) — watch size change in Perspective!">Move Depth Z ($t_z$) <span class="val-badge" id="trans-z-val">0.0</span></label>
+                    <input type="range" id="trans-z" min="-1.5" max="1.5" step="0.1" value="0" />
+                  </div>
+                </div>
+
+                <!-- Matrix -->
+                <div class="panel-section">
+                  <div class="section-title">4×4 Projection Matrix</div>
+                  <div id="proj-matrix-math" class="math-box"></div>
+                  <div id="proj-formula-note" class="formula-sub"></div>
+                </div>
+              </aside>
+
+              <!-- Center + Right Split Viewports -->
+              <div class="proj-viewports reveal">
+                <div class="glass-panel canvas-panel proj-3d-panel">
+                  <div class="canvas-overlay-top">
+                    <span class="chip cyan" id="proj-3d-badge">3D World Space · View Plane &amp; Rays</span>
+                    <span class="chip muted">Drag to Rotate · Scroll to Zoom</span>
+                  </div>
+                  <div id="proj-3d-wrap" class="canvas-wrap"></div>
+                  <div class="canvas-overlay-bottom legend-row">
+                    <span class="legend-dot cyan"></span> View Plane
+                    <span class="legend-dot amber"></span> Eye (COP) / Rays
+                    <span class="legend-dot emerald"></span> 2D Projected Image
+                  </div>
+                </div>
+
+                <div class="right-stack">
+                  <div class="glass-panel canvas-panel proj-2d-panel">
+                    <div class="canvas-overlay-top">
+                      <span class="chip emerald" id="proj-2d-badge">2D Result on Screen</span>
+                      <span class="chip muted" id="proj-vp-badge">Orthographic</span>
+                    </div>
+                    <canvas id="proj-2d-canvas" class="canvas-2d"></canvas>
+                  </div>
+
+                  <div class="glass-panel comparison-panel" tabindex="0" role="region" aria-label="Projection example and comparison; scroll to read all">
+                    <div class="segmented-2" id="proj-info-tabs">
+                      <button class="seg-btn active" data-ptab="steps" data-tip="See the exact step-by-step math for one 3D corner">Step-by-Step Example</button>
+                      <button class="seg-btn" data-ptab="compare" data-tip="Compare Parallel vs Perspective side-by-side">Parallel vs. Perspective</button>
+                    </div>
+
+                    <div id="proj-tab-steps" class="proj-info-body">
+                      <div id="proj-step-walkthrough" class="step-calc-box" tabindex="0" role="region" aria-label="Scrollable step-by-step projection example"></div>
+                    </div>
+
+                    <div id="proj-tab-compare" class="proj-info-body hidden" tabindex="0" role="region" aria-label="Scrollable parallel and perspective comparison">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>Feature</th>
+                            <th>Parallel</th>
+                            <th>Perspective</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>Eye (COP)</td>
+                            <td>At Infinity ($\infty$)</td>
+                            <td>Close / Finite ($d$)</td>
+                          </tr>
+                          <tr>
+                            <td>Parallel Lines</td>
+                            <td>Stay Parallel</td>
+                            <td>Meet at Vanishing Points</td>
+                          </tr>
+                          <tr>
+                            <td>Object Size</td>
+                            <td>Same at any depth</td>
+                            <td>Farther = Smaller ($\propto 1/z$)</td>
+                          </tr>
+                          <tr>
+                            <td>Used In</td>
+                            <td>CAD, Blueprints</td>
+                            <td>3D Games, Movies</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <div class="hierarchy-pills">
+                        <span class="h-pill">Parallel → Orthographic (Top, Front, Side, Iso) &amp; Oblique (Cavalier, Cabinet)</span>
+                        <span class="h-pill">Perspective → 1-Point · 2-Point · 3-Point Vanishing Points</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 2: ILLUMINATION & SHADING ==================== -->
+          <section id="module-illumination" class="module slide" tabindex="0" role="region" aria-label="Scrollable illumination lesson slide">
+            <div class="workspace-split">
+              <!-- Left Controls Sidebar -->
+              <aside class="glass-panel sidebar-controls reveal" tabindex="0" role="region" aria-label="Scrollable module controls; scroll to reach every option">
+                <div class="panel-section">
+                  <div class="section-title">Surface Detail</div>
+
+                  <div class="control-row compact">
+                    <label for="mesh-detail" data-tip="Choose the mesh detail shown in the interactive illumination scene.">
+                      Mesh Detail <span class="val-badge" id="mesh-detail-val">High (48×36)</span>
+                    </label>
+                    <input type="range" id="mesh-detail" min="1" max="3" step="1" value="3" />
+                  </div>
+                </div>
+
+                <div class="panel-section">
+                  <div class="section-title">Step 2 · Light Source Type</div>
+                  <div class="segmented-3" id="light-type-group">
+                    <button class="seg-btn active" data-ltype="point" data-tip="Point source used to explore ambient, diffuse, and specular reflection.">Point</button>
+                    <button class="seg-btn" data-ltype="warn" data-tip="Warn spotlight model: directed beam with angular falloff.">Warn Spotlight</button>
+                  </div>
+                  <div class="control-row compact hidden" id="warn-power-row">
+                    <label for="warn-power" data-tip="Warn angular exponent p controls spotlight falloff.">Warn exponent $p$ <span class="val-badge" id="warn-power-val">8</span></label>
+                    <input type="range" id="warn-power" min="1" max="32" step="1" value="8" />
+                  </div>
+                  <div class="control-row compact">
+                    <label for="light-az" data-tip="Move light Left / Right around sphere">Light Angle <span class="val-badge" id="light-az-val">42°</span></label>
+                    <input type="range" id="light-az" min="-180" max="180" step="1" value="42" />
+                  </div>
+                  <div class="control-row compact">
+                    <label for="light-el" data-tip="Move light Up / Down">Light Height <span class="val-badge" id="light-el-val">36°</span></label>
+                    <input type="range" id="light-el" min="-20" max="85" step="1" value="36" />
+                  </div>
+                  <div class="control-row compact">
+                    <label for="light-dist" data-tip="Distance of light from object">Light Distance <span class="val-badge" id="light-dist-val">5.2</span></label>
+                    <input type="range" id="light-dist" min="2.8" max="9.0" step="0.1" value="5.2" />
+                  </div>
+                </div>
+
+                <div class="panel-section">
+                  <div class="section-title">Step 3 · Light &amp; Material Sliders</div>
+                  <div class="coef-row">
+                    <label for="ka-slider" data-tip="Ambient reflectivity k_a (room bounce light)">Ambient $k_a$ <span class="val-badge" id="ka-val">0.20</span></label>
+                    <div class="slider-color">
+                      <input type="range" id="ka-slider" min="0" max="1" step="0.02" value="0.20" />
+                      <input type="color" id="amb-color" value="#f0d7a8" data-tip="Ambient Light Color" />
+                    </div>
+                  </div>
+                  <div class="coef-row">
+                    <label for="ia-slider" data-tip="Ambient light strength I_a">Ambient $I_a$ <span class="val-badge" id="ia-val">0.80</span></label>
+                    <input type="range" id="ia-slider" min="0" max="1.5" step="0.05" value="0.80" />
+                  </div>
+
+                  <div class="coef-row">
+                    <label for="kd-slider" data-tip="Diffuse reflectivity k_d (matte surface brightness)">Diffuse $k_d$ <span class="val-badge" id="kd-val">0.70</span></label>
+                    <div class="slider-color">
+                      <input type="range" id="kd-slider" min="0" max="1" step="0.02" value="0.70" />
+                      <input type="color" id="surf-color" value="#0ea5e9" data-tip="Object Surface Color" />
+                    </div>
+                  </div>
+
+                  <div class="coef-row">
+                    <label for="ks-slider" data-tip="Specular reflectivity k_s (shiny mirror glare)">Specular $k_s$ <span class="val-badge" id="ks-val">0.85</span></label>
+                    <div class="slider-color">
+                      <input type="range" id="ks-slider" min="0" max="1" step="0.02" value="0.85" />
+                      <input type="color" id="spec-color" value="#ffffff" data-tip="Highlight Color" />
+                    </div>
+                  </div>
+
+                  <div class="coef-row">
+                    <label for="ip-slider" data-tip="Main light brightness I_p">Light Power $I_p$ <span class="val-badge" id="ip-val">1.00</span></label>
+                    <input type="range" id="ip-slider" min="0" max="1.8" step="0.05" value="1.00" />
+                  </div>
+
+                  <div class="coef-row">
+                    <label for="n-slider" data-tip="Shininess n: low = soft glow, high = sharp mirror dot">Shininess $n$ <span class="val-badge" id="n-val">32</span></label>
+                    <input type="range" id="n-slider" min="2" max="128" step="1" value="32" />
+                  </div>
+                </div>
+
+                <div class="panel-section">
+                  <div class="section-title">Step 2 · Light and View Directions</div>
+                  <div class="toggle-list">
+                    <label class="toggle-item" data-tip="Show N (Normal), L (Light), R (Reflection), V (View) arrows">
+                      <input type="checkbox" id="toggle-vectors" checked />
+                      <span>Show N, L, R, V Arrows</span>
+                    </label>
+                    <label class="toggle-item" data-tip="Dim light over distance (f_att)">
+                      <input type="checkbox" id="toggle-attenuation" />
+                      <span>Distance Dimming ($f_{att}$)</span>
+                    </label>
+                    <label class="toggle-item" data-tip="Show movable Observer Eye icon in 3D">
+                      <input type="checkbox" id="toggle-fixed-eye" checked />
+                      <span>Movable Observer Eye</span>
+                    </label>
+                  </div>
+                  <div class="control-row compact" id="eye-az-row">
+                    <label for="eye-az" data-tip="Move Observer Eye around the sphere">Eye Angle <span class="val-badge" id="eye-az-val">-28°</span></label>
+                    <input type="range" id="eye-az" min="-180" max="180" step="1" value="-28" />
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Center Stage + Right Step-by-Step Teacher Panel -->
+              <div class="illum-layout reveal">
+                <div class="glass-panel canvas-panel illum-canvas-panel">
+                  <div class="canvas-overlay-top">
+                    <span class="chip cyan" id="illum-stage-badge">Phong Illumination Model · Drag Yellow Bulb or Click Sphere</span>
+                    <span class="chip muted">Sphere · Torus · Low-Poly</span>
+                  </div>
+                  <div id="illum-canvas-wrap" class="canvas-wrap"></div>
+                  <div class="canvas-overlay-bottom legend-row">
+                    <span class="legend-dot cyan"></span> <strong>N</strong> Normal
+                    <span class="legend-dot amber"></span> <strong>L</strong> Light
+                    <span class="legend-dot emerald"></span> <strong>R</strong> Reflection
+                    <span class="legend-dot rose"></span> <strong>V</strong> Eye
+                  </div>
+                </div>
+
+                <div class="glass-panel theory-sidebar" tabindex="0" role="region" aria-label="Scrollable illumination explanations and examples">
+                  <div class="segmented-3" id="illum-info-tabs">
+                    <button class="seg-btn active" data-itab="live" data-tip="Watch every step of the Phong formula update live">Live Steps</button>
+                    <button class="seg-btn" data-itab="notes" data-tip="Plain-language notes on the Phong and Warn models">Easy Notes</button>
+                    <button class="seg-btn" data-itab="problems" data-tip="Worked calculations for ambient, diffuse, and specular reflection">PDF Problems</button>
+                  </div>
+
+                  <!-- TAB 1: Live Step-by-Step Phong Calculation -->
+                  <div id="illum-tab-live" class="illum-tab-body">
+                    <div class="section-title">Phong Reflection Equation</div>
+                    <div id="phong-eq-math" class="math-box"></div>
+                    <div id="phong-live-readout" class="live-metrics-grid">
+                      <div class="metric-card">
+                        <span class="m-label">$\theta$ (N to L)</span>
+                        <span class="m-val" id="val-theta">0°</span>
+                      </div>
+                      <div class="metric-card">
+                        <span class="m-label">$\phi$ (R to V)</span>
+                        <span class="m-val" id="val-phi">0°</span>
+                      </div>
+                      <div class="metric-card">
+                        <span class="m-label">Total $I$</span>
+                        <span class="m-val emerald" id="val-itotal">0.00</span>
+                      </div>
+                    </div>
+                    <div id="phong-live-breakdown" class="breakdown-bar"></div>
+                    <div class="section-title">Step-by-Step Math (At White Dot)</div>
+                    <div id="phong-step-walkthrough" class="step-calc-box"></div>
+                  </div>
+
+                  <!-- TAB 2: Teacher Notes & 3 Factors -->
+                  <div id="illum-tab-notes" class="illum-tab-body hidden">
+                    <div class="section-title">Phong &amp; Warn Models</div>
+                    <ul class="bullet-notes"><li><strong>Phong:</strong> Ambient, diffuse, and specular reflection combined.</li><li><strong>Warn:</strong> A directed beam whose intensity changes with the angle from its axis.</li></ul>
+                    <div id="warn-eq-math" class="math-box"></div>
+
+
+                  </div>
+
+                  <!-- TAB 3: All 4 Solved Numerical Problems from PDF Notes -->
+                  <div id="illum-tab-problems" class="illum-tab-body hidden">
+                    <div class="section-title">Solved Problems (From Your Notes)</div>
+                    <div class="worked-examples">
+                      <div class="example-full-card">
+                        <div class="ex-head">
+                          <strong>1. Ambient Problem 1</strong>
+                          <button class="chip-btn" data-ex="amb1">Load 3D</button>
+                        </div>
+                        <p class="ex-given">Given: $k_a = 0.4$, $I_a = 80$. Find $I_{amb}$.</p>
+                        <ol class="ex-steps">
+                          <li>$I_{amb} = k_a \cdot I_a = 0.4 \times 80 = \mathbf{32}$</li>
+                        </ol>
+                      </div>
+
+                      <div class="example-full-card">
+                        <div class="ex-head">
+                          <strong>2. Ambient Problem 2</strong>
+                          <button class="chip-btn" data-ex="amb2">Load 3D</button>
+                        </div>
+                        <p class="ex-given">Given: $I_a = 120$, $I_{amb} = 30$. Find $k_a$.</p>
+                        <ol class="ex-steps">
+                          <li>$k_a = \frac{I_{amb}}{I_a} = \frac{30}{120} = \mathbf{0.25}$</li>
+                        </ol>
+                      </div>
+
+                      <div class="example-full-card">
+                        <div class="ex-head">
+                          <strong>3. Diffuse Problem 1 (Lambert)</strong>
+                          <button class="chip-btn" data-ex="diff1">Load 3D</button>
+                        </div>
+                        <p class="ex-given">Given: $k_d = 0.6$, $I_L = 100$, $\theta = 60^\circ$.</p>
+                        <ol class="ex-steps">
+                          <li>$I_{diff} = 0.6 \times 100 \times \cos 60^\circ = 60 \times 0.5 = \mathbf{30}$</li>
+                        </ol>
+                      </div>
+
+                      <div class="example-full-card">
+                        <div class="ex-head">
+                          <strong>4. Specular Problem 1 (Phong)</strong>
+                          <button class="chip-btn" data-ex="spec1">Load 3D</button>
+                        </div>
+                        <p class="ex-given">Given: $k_s = 0.5$, $I_L = 100$, $\alpha = 30^\circ$, $n = 4$.</p>
+                        <ol class="ex-steps">
+                          <li>$I_{spec} = 0.5 \times 100 \times (\cos 30^\circ)^4 = 50 \times 0.5625 = \mathbf{28.125}$</li>
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="glass-panel halftone-panel">
+              <div><span class="chip amber">HALFTONING &amp; DITHERING</span><h2>Tone from limited values</h2><p>Halftoning varies dot coverage. Dithering distributes limited pixel levels to suggest intermediate gray.</p></div>
+              <canvas id="halftone-canvas" width="720" height="220" aria-label="Interactive grayscale halftoning and dithering pattern"></canvas>
+              <div class="halftone-controls"><label>Technique <select id="halftone-mode" data-tip="Choose a tone pattern"><option value="halftone">Halftone dots</option><option value="ordered">Ordered dither</option><option value="threshold">Threshold</option></select></label><label>Pattern scale <input id="halftone-scale" type="range" min="4" max="18" step="1" value="9" data-tip="Change the size of the dots or dither cells"></label></div>
+            </div>
+          </section>
+
+          <!-- ==================== MODULE 3: COLOR MODELS ==================== -->
+          <section id="module-colors" class="module slide" tabindex="0" role="region" aria-label="Scrollable color models lesson slide">
+            <div class="workspace-split">
+              <!-- Left Live Interactive Color Lab -->
+              <aside class="glass-panel sidebar-controls reveal" tabindex="0" role="region" aria-label="Scrollable module controls; scroll to reach every option">
+                <div class="panel-section">
+                  <div class="section-title">Color Lab · Choose a color</div>
+                  <div class="color-preview-banner" id="color-swatch-banner">
+                    <div>
+              <div class="swatch-hex" id="out-hex">#D58A62</div>
+                      <div class="swatch-sub" id="out-hue-sector">Orange Sector (21°–45°)</div>
+                    </div>
+                    <div class="swatch-box" id="out-swatch-box"></div>
+                  </div>
+
+                  <div class="segmented-2" id="lab-mode-group">
+                    <button class="seg-btn active" data-lab="rgb" data-tip="Adjust Red, Green, Blue (0–255)">RGB Sliders</button>
+                    <button class="seg-btn" data-lab="hsv" data-tip="Adjust Hue, Saturation, Value">HSV Sliders</button>
+                  </div>
+
+                  <!-- RGB Sliders -->
+                  <div id="sliders-rgb" class="slider-group">
+                    <div class="control-row compact">
+                      <label for="c-r" data-tip="Red light amount (0–255)">Red (R) <span class="val-badge" id="c-r-val">213</span></label>
+                      <input type="range" id="c-r" min="0" max="255" step="1" value="213" class="range-red" />
+                    </div>
+                    <div class="control-row compact">
+                      <label for="c-g" data-tip="Green light amount (0–255)">Green (G) <span class="val-badge" id="c-g-val">138</span></label>
+                      <input type="range" id="c-g" min="0" max="255" step="1" value="138" class="range-green" />
+                    </div>
+                    <div class="control-row compact">
+                      <label for="c-b" data-tip="Blue light amount (0–255)">Blue (B) <span class="val-badge" id="c-b-val">98</span></label>
+                      <input type="range" id="c-b" min="0" max="255" step="1" value="98" class="range-blue" />
+                    </div>
+                  </div>
+
+                  <!-- HSV Sliders -->
+                  <div id="sliders-hsv" class="slider-group hidden">
+                    <div class="control-row compact">
+                      <label for="c-h" data-tip="Hue color angle (0°–360°)">Hue (H) <span class="val-badge" id="c-h-val">21°</span></label>
+                      <input type="range" id="c-h" min="0" max="360" step="1" value="21" class="range-hue" />
+                    </div>
+                    <div class="control-row compact">
+                      <label for="c-s" data-tip="Saturation (0% gray to 100% pure)">Saturation (S) <span class="val-badge" id="c-s-val">54%</span></label>
+                      <input type="range" id="c-s" min="0" max="100" step="1" value="54" />
+                    </div>
+                    <div class="control-row compact">
+                      <label for="c-v" data-tip="Value / Brightness (0% black to 100% bright)">Value (V) <span class="val-badge" id="c-v-val">84%</span></label>
+                      <input type="range" id="c-v" min="0" max="100" step="1" value="84" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-section">
+                  <div class="section-title">Step 2 · Live Values in All Models</div>
+                  <div class="readout-cards">
+                    <div class="readout-item">
+                      <span class="r-key">RGB (Screen)</span>
+                      <span class="r-val" id="out-rgb">(213, 138, 98)</span>
+                    </div>
+                    <div class="readout-item">
+                      <span class="r-key">CMY (Subtractive)</span>
+                      <span class="r-val" id="out-cmy">(16%, 46%, 62%)</span>
+                    </div>
+                    <div class="readout-item">
+                      <span class="r-key">HSV (Human)</span>
+                      <span class="r-val" id="out-hsv">(21°, 54%, 84%)</span>
+                    </div>
+                    <div class="readout-item">
+                      <span class="r-key">YIQ</span>
+                      <span class="r-val" id="out-yiq">(0.60, -0.26, -0.02)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel-section">
+                  <div class="section-title">Step 3 · Slice Inside 3D Solids</div>
+                  <div class="control-row compact">
+                    <label for="rgb-slice" data-tip="Slice through the RGB Cube along Blue">
+                      RGB Slice (B) <span class="val-badge" id="rgb-slice-val">1.00</span>
+                    </label>
+                    <input type="range" id="rgb-slice" min="0.05" max="1.0" step="0.05" value="1.0" />
+                  </div>
+                  <div class="control-row compact">
+                    <label for="hsv-slice" data-tip="Slice horizontally through the HSV Cone">
+                      HSV Cut (V) <span class="val-badge" id="hsv-slice-val">1.00</span>
+                    </label>
+                    <input type="range" id="hsv-slice" min="0.1" max="1.0" step="0.05" value="1.0" />
+                  </div>
+                  <div class="toggle-list">
+                    <label class="toggle-item" data-tip="Toggle HSV Cone vs. Cylinder">
+                      <input type="checkbox" id="toggle-hsv-cylinder" />
+                      <span>HSV Cylinder View</span>
+                    </label>
+                    <label class="toggle-item" data-tip="Show Grayscale Diagonal from Black to White">
+                      <input type="checkbox" id="toggle-grayscale-axis" checked />
+                      <span>Show Grayscale Axis</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="panel-section">
+                  <div class="section-title">Key Formulas</div>
+                  <div id="color-formulas-math" class="math-box"></div>
+                </div>
+              </aside>
+
+              <!-- Right: 4 Tabs -->
+              <div class="color-stage reveal">
+                <div class="color-subnav glass-panel">
+                  <div class="segmented-4" id="color-view-tabs">
+                    <button class="seg-btn active" data-cview="both3d" data-tip="Interactive 3D RGB Cube &amp; 3D HSV Cone side-by-side">3D RGB Cube + HSV Cone</button>
+                    <button class="seg-btn" data-cview="cmy" data-tip="Compare RGB additive light with CMY subtractive color">CMY vs. RGB Mixer</button>
+                    <button class="seg-btn" data-cview="yiq" data-tip="YIQ luminance and chrominance components">YIQ Components</button>
+                    <button class="seg-btn" data-cview="steps" data-tip="See step-by-step calculations converting your color">Step-by-Step Math</button>
+                  </div>
+                </div>
+
+                <!-- View 1: Side-by-Side 3D RGB Cube & HSV Cone -->
+                <div id="cview-both3d" class="color-view active">
+                  <div class="dual-3d-grid">
+                    <div class="glass-panel canvas-panel">
+                      <div class="canvas-overlay-top">
+                        <span class="chip cyan">RGB Color Cube (Additive Light)</span>
+                        <span class="chip muted">Grayscale Diagonal</span>
+                      </div>
+                      <div id="rgb-cube-wrap" class="canvas-wrap"></div>
+                      <div class="canvas-overlay-bottom">
+                        <span class="overlay-caption">Starts at Black (0,0,0) and adds Red, Green, Blue up to White (1,1,1).</span>
+                      </div>
+                    </div>
+                    <div class="glass-panel canvas-panel">
+                      <div class="canvas-overlay-top">
+                        <span class="chip emerald" id="hsv-3d-badge">HSV Color Cone (Human Eye)</span>
+                        <span class="chip muted">Hue · Saturation · Value</span>
+                      </div>
+                      <div id="hsv-cone-wrap" class="canvas-wrap"></div>
+                      <div class="canvas-overlay-bottom">
+                        <span class="overlay-caption">Hue around wheel (0°–360°), Saturation from center, Value from black tip up.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- View 2: CMY Subtractive vs RGB Additive Mixer -->
+                <div id="cview-cmy" class="color-view hidden">
+                  <div class="glass-panel mixer-panel" tabindex="0" role="region" aria-label="Scrollable CMY and RGB color mixing lab">
+                    <div class="mixer-grid">
+                      <div class="mixer-box">
+                        <h3>Additive: RGB (Screens &amp; Light)</h3>
+                        <p class="hint-text">Light adds onto black: $R+G=\text{Yellow}$, $G+B=\text{Cyan}$, $R+B=\text{Magenta}$, $R+G+B=\text{White}$.</p>
+                        <canvas id="canvas-rgb-venn" width="440" height="340" class="venn-canvas"></canvas>
+                      </div>
+                      <div class="mixer-box">
+                        <h3>Subtractive: CMY Colorants</h3>
+                        <p class="hint-text">$1-\text{RGB}=\text{CMY}$. Ink absorbs light from white paper: $M+C=\text{Blue}$, $C+Y=\text{Green}$, $M+Y=\text{Red}$.</p>
+                        <canvas id="canvas-cmy-venn" width="440" height="340" class="venn-canvas"></canvas>
+                      </div>
+                    </div>
+                    <div class="mixer-controls-bar">
+                      <div class="control-row compact">
+                        <label for="venn-overlap" data-tip="Adjust how much the 3 circles overlap">Circle Overlap <span class="val-badge" id="venn-overlap-val">68%</span></label>
+                        <input type="range" id="venn-overlap" min="20" max="100" step="1" value="68" />
+                      </div>
+                      
+                    </div>
+                  </div>
+                </div>
+
+                <!-- View 3: YIQ Color Components -->
+                <div id="cview-yiq" class="color-view hidden">
+                  <div class="glass-panel yiq-panel" tabindex="0" role="region" aria-label="Scrollable YIQ model lesson">
+                    <div class="yiq-grid">
+                      <div class="yiq-card">
+                        <h3>YIQ Color Coordinates</h3>
+                        <p class="hint-text"><strong>$Y$</strong> carries Luminance (B&amp;W TV picture), while <strong>$I, Q$</strong> carry Chrominance (color difference).</p>
+                        <div id="yiq-matrices-math" class="math-box"></div>
+                        <div class="yiq-swatches">
+                          <div class="yiq-tile">
+                            <div class="yiq-tile-box" id="yiq-box-full"></div>
+                            <span>Full Color</span>
+                          </div>
+                          <div class="yiq-tile">
+                            <div class="yiq-tile-box" id="yiq-box-y"></div>
+                            <span>Luminance $Y$ (B&amp;W TV)</span>
+                          </div>
+                          <div class="yiq-tile">
+                            <div class="yiq-tile-box" id="yiq-box-iq"></div>
+                            <span>Chrominance ($I, Q$)</span>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+
+                <!-- View 4: Step-by-Step Live Color Conversions & Teacher Notes -->
+                <div id="cview-steps" class="color-view hidden">
+                  <div class="glass-panel color-steps-panel" tabindex="0" role="region" aria-label="Scrollable color conversion steps">
+                    <div class="color-steps-grid" id="color-step-walkthrough"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="module-animation" class="module slide" tabindex="0" role="region" aria-label="Scrollable key-frame animation lesson slide">
+            <div class="animation-workspace glass-panel">
+              <div class="animation-copy"><span class="chip emerald">KEY-FRAME ANIMATION LAB</span><h2>Set key poses. Play the motion.</h2><p>Move the object to a pose, choose a time, then add a key. The object interpolates between its saved positions.</p></div>
+              <div class="animation-canvas-panel glass-panel"><div id="animation-canvas-wrap" class="canvas-wrap"></div></div>
+              <div class="animation-controls">
+                <div class="animation-toolbar"><button class="chip-btn" id="anim-play" type="button" data-tip="Play or pause between saved key poses">▶ Play</button><button class="chip-btn" id="anim-add-key" type="button" data-tip="Save the current object position at this time">＋ Add keyframe</button><button class="chip-btn" id="anim-reset" type="button" data-tip="Restore the example key poses">Reset</button><span id="anim-time-label">0.0 s</span></div>
+                <label class="control-row">Timeline <input id="anim-time" type="range" min="0" max="4" step="0.1" value="0"></label>
+                <label class="control-row">Object position <input id="anim-position" type="range" min="-2" max="2" step="0.05" value="-1.5"></label>
+                <div class="keyframe-track" id="anim-keyframe-track" aria-label="Keyframe positions on the timeline"></div>
+                <p class="hint-text">A keyframe stores a pose at a time. Interpolation fills in the motion between keys.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Presentation Stepper Footer -->
+      <footer class="presenter-bar" id="presenter-bar">
+        <button id="slide-prev" class="step-btn" data-tip="Previous Lesson (Left Arrow)">← Prev Lesson</button>
+        <div class="slide-status">
+          <span class="slide-counter" id="slide-counter">1 / 17</span>
+          <span class="slide-title" id="slide-title">Before We Begin: What Is Projection?</span>
+          <div class="slide-dots" id="slide-dots"></div>
+        </div>
+        <button id="slide-next" class="step-btn" data-tip="Next Lesson (Right Arrow)">Next Lesson →</button>
+      </footer>
+
+      <!-- Lecture Summary Modal -->
+      <div id="notes-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
+        <div class="modal-card glass-panel">
+          <div class="modal-head">
+            <h2 id="notes-modal-title">Quick Lecture Summary Sheet</h2>
+            <button id="btn-close-notes" class="icon-btn">Close</button>
+          </div>
+          <div class="modal-body">
+            <div class="notes-col"><h3>1. Projections</h3><ul>
+              <li><strong>Orthographic:</strong> Parallel projectors perpendicular to the view plane.</li>
+              <li><strong>Axonometric:</strong> Parallel view of multiple principal axes.</li>
+              <li><strong>Oblique:</strong> Front face parallel to the plane; depth projectors slanted.</li>
+              <li><strong>Perspective:</strong> Projectors meet at a finite center.</li>
+            </ul><h3>2. Illumination</h3><ul>
+              <li>Ambient light: $I_{amb}=k_aI_a$.</li><li>Diffuse reflection: $I_d=k_dI_p\max(0,\mathbf N\cdot\mathbf L)$.</li>
+              <li>Specular reflection and Phong model combine ambient, diffuse, and specular terms.</li>
+              <li>Warn model: directed source falloff; halftoning and dithering represent tones with patterns.</li>
+            </ul></div>
+            <div class="notes-col"><h3>3. Color Models</h3><ul>
+              <li><strong>RGB:</strong> Additive red, green, and blue light.</li><li><strong>YIQ:</strong> Luminance $Y$ and chrominance $I,Q$.</li>
+              <li><strong>HSV:</strong> Hue, saturation, and value.</li><li><strong>CMY:</strong> Subtractive cyan, magenta, and yellow; $CMY=1-RGB$.</li>
+            </ul><h3>4. Key-frame Animation</h3><ul><li>Set key poses at selected times, then interpolate between them.</li></ul>
+            <h3>Presenter Shortcuts</h3><ul><li><kbd>←</kbd> / <kbd>→</kbd>: Step through 17 lessons</li><li><kbd>1</kbd>–<kbd>4</kbd>: Switch topics</li><li><kbd>T</kbd>: Guide · <kbd>H</kbd>: Hide UI · <kbd>F</kbd>: Fullscreen</li></ul></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Floating Restore UI Pill & Tooltip (outside scaled stage for crisp fixed positioning) -->
+  <div class="scroll-controls hidden" id="scroll-controls" role="group" aria-label="Scroll the active slide or lecture page">
+    <button id="btn-scroll-up" class="scroll-control-btn" type="button" aria-label="Scroll up" title="Scroll active slide or page up (Page Up)" data-tip="Scroll slide or page up · Page Up">↑</button>
+    <button id="btn-scroll-down" class="scroll-control-btn" type="button" aria-label="Scroll down" title="Scroll active slide or page down (Page Down)" data-tip="Scroll slide or page down · Page Down">↓</button>
+  </div>
+  <button id="btn-show-ui" class="floating-restore hidden" data-tip="Restore Controls (Key: H)">Show UI (H)</button>
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <!-- Application Scripts -->
+  <script src="js/app.js"></script>
+  <script src="js/projections.js"></script>
+  <script src="js/illumination.js"></script>
+  <script src="js/colors.js"></script>
+  <script src="js/animation.js"></script>
+</body>
+</html>
