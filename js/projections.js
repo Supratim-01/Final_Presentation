@@ -18,6 +18,7 @@
     ty: 0,
     tz: 0
   };
+  let lastParallelMode = 'orthographic';
 
   let scene, camera, renderer, controls;
   let modelGroup, viewPlaneGroup, copMarker, rayLinesGroup, projectedOnPlaneGroup;
@@ -611,6 +612,14 @@
 
   function setModeUI(mode) {
     state.mode = mode;
+    const family = mode === 'perspective' ? 'perspective' : 'parallel';
+    if (family === 'parallel') lastParallelMode = mode;
+    document.querySelectorAll('#proj-family-group [data-family]').forEach((button) => {
+      const selected = button.dataset.family === family;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', String(selected));
+    });
+    document.getElementById('parallel-proj-types')?.classList.toggle('hidden', family !== 'parallel');
     document.querySelectorAll('#proj-type-group .seg-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.proj === mode);
     });
@@ -620,6 +629,14 @@
   }
 
   function bindEvents() {
+    document.querySelectorAll('#proj-family-group [data-family]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const mode = button.dataset.family === 'perspective' ? 'perspective' : lastParallelMode;
+        setModeUI(mode);
+        rebuildAndUpdate();
+      });
+    });
+
     document.querySelectorAll('#proj-type-group .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         setModeUI(btn.dataset.proj);
