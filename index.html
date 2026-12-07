@@ -40,7 +40,7 @@
           <button class="nav-tab active" data-module="projections" data-tip="Explore orthographic, axonometric, oblique, and perspective projection (Key: 1)">
             <span class="tab-num">01</span> Projection
           </button>
-          <button class="nav-tab" data-module="illumination" data-tip="Explore ambient, diffuse, specular, Phong, Warn, and tone techniques (Key: 2)">
+          <button class="nav-tab" data-module="illumination" data-tip="Explore ambient, diffuse, specular reflection, and the Phong model (Key: 2)">
             <span class="tab-num">02</span> Illumination
           </button>
           <button class="nav-tab" data-module="colors" data-tip="Open the color lab for RGB, YIQ, HSV, and CMY (Key: 3)">
@@ -74,7 +74,7 @@
         <section id="teacher-banner" class="glass-panel teacher-banner">
           <div class="teacher-banner-head">
             <div class="teacher-title-row">
-              <span class="teacher-pill" id="teacher-slide-badge">LESSON 1 / 17</span>
+              <span class="teacher-pill" id="teacher-slide-badge">LESSON 1 / 20</span>
               <h1 id="teacher-slide-heading">Before We Begin: What Is Projection?</h1>
               <span class="teacher-analogy-tag" id="teacher-analogy">Analogy: A camera maps a 3D room onto a flat photograph</span>
             </div>
@@ -115,6 +115,96 @@
               </div>
             </div>
           </section>
+          <section class="projection-compare-cards hidden" id="projection-compare-cards" aria-label="Definitions, examples, advantages, and disadvantages: parallel and perspective projection">
+            <article class="projection-compare-card parallel-card">
+              <h2>Parallel Projection</h2>
+              <div class="projection-definition-box">
+                <h3>Definition</h3>
+                <p>Projectors travel in parallel directions. In orthographic projection they also meet the view plane at 90°. Distance does not change an object's projected size, and parallel edges stay parallel.</p>
+              </div>
+              <div class="projection-example-box">
+                <h3>Example</h3>
+                <p>An engineering blueprint shows front, top, and side views. A farther copy of the same object does not shrink, so dimensions remain useful for measurement.</p>
+              </div>
+              <div class="projection-advantage-box">
+                <h3>Advantage</h3>
+                <p>Scale stays consistent with depth, making measurement and comparison reliable.</p>
+              </div>
+              <div class="projection-disadvantage-box">
+                <h3>Disadvantage</h3>
+                <p>Depth can look flat because distant objects do not appear smaller.</p>
+              </div>
+            </article>
+            <article class="projection-compare-card perspective-card">
+              <h2>Perspective Projection</h2>
+              <div class="projection-definition-box">
+                <h3>Definition</h3>
+                <p>Projectors converge at a finite center of projection (COP). Objects farther from the viewer appear smaller, and parallel directions can meet at vanishing points.</p>
+              </div>
+              <div class="projection-example-box">
+                <h3>Example</h3>
+                <p>Railway tracks appear to meet at the horizon. Two equal blocks look different in size when one is farther away.</p>
+              </div>
+              <div class="projection-advantage-box">
+                <h3>Advantage</h3>
+                <p>Size change and vanishing points make depth feel natural and clear.</p>
+              </div>
+              <div class="projection-disadvantage-box">
+                <h3>Disadvantage</h3>
+                <p>Apparent lengths change with distance, so direct measurement is difficult.</p>
+              </div>
+            </article>
+          </section>
+          <section class="topic-comparison-slide hidden" id="projection-types-summary" aria-labelledby="projection-types-summary-title">
+            <div class="topic-comparison-heading"><span>TOPIC REVIEW</span><h2 id="projection-types-summary-title">Projection Types · Comparison Table</h2><p>Compare the four projection types by ray direction, depth appearance, and common use.</p></div>
+            <div class="topic-comparison-table-wrap" role="region" aria-label="Scrollable projection types comparison table" tabindex="0">
+              <table class="topic-comparison-table projection-summary-table"><thead><tr><th>Type</th><th>Projectors &amp; appearance</th><th>Main advantage</th><th>Main disadvantage</th><th>Typical example</th></tr></thead>
+                <tbody>
+                  <tr><th>Orthographic</th><td>Parallel and perpendicular to the view plane; size stays constant with depth.</td><td>Reliable dimensions in front, top, and side views.</td><td>Depth can look flat.</td><td>Engineering multiview drawing.</td></tr>
+                  <tr><th>Axonometric</th><td>Parallel rays; object is rotated to show multiple axes in one view.</td><td>Shows several faces while parallel edges stay parallel.</td><td>Axis lengths are foreshortened.</td><td>Isometric technical illustration.</td></tr>
+                  <tr><th>Oblique</th><td>Parallel rays strike the plane at an angle; front face stays true to shape.</td><td>Simple way to add depth to a front view.</td><td>Receding depth can look distorted.</td><td>Cabinet or Cavalier sketch.</td></tr>
+                  <tr><th>Perspective</th><td>Rays converge at a finite COP; distant objects appear smaller.</td><td>Communicates depth naturally.</td><td>Lengths vary with depth, making measurement harder.</td><td>Camera view or railway tracks at a horizon.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="topic-comparison-slide hidden" id="illumination-summary" aria-labelledby="illumination-summary-title">
+            <div class="topic-comparison-heading"><span>TOPIC REVIEW</span><h2 id="illumination-summary-title">Illumination Terms · Comparison Table</h2><p>Each term contributes a different visual cue to the Phong illumination model.</p></div>
+            <div class="topic-comparison-table-wrap" role="region" aria-label="Scrollable illumination comparison table" tabindex="0">
+              <table class="topic-comparison-table"><thead><tr><th>Term</th><th>What it depends on</th><th>Visual effect</th><th>Advantage</th><th>Limitation</th></tr></thead>
+                <tbody>
+                  <tr><th>Ambient</th><td>Constant background intensity: I<sub>amb</sub> = k<sub>a</sub>I<sub>a</sub>.</td><td>Uniform base light.</td><td>Keeps shadowed areas visible.</td><td>Does not show direction or surface shape by itself.</td></tr>
+                  <tr><th>Diffuse</th><td>Angle between surface normal N and light L: max(0, N·L).</td><td>Matte brightness changes across the surface.</td><td>Clearly shows shape under directional light.</td><td>No sharp highlight.</td></tr>
+                  <tr><th>Specular</th><td>Alignment of reflection R with viewer V, raised to shininess n.</td><td>Bright, view-dependent highlight.</td><td>Suggests gloss and polished material.</td><td>Depends on viewer and light position.</td></tr>
+                  <tr><th>Phong model</th><td>Combines ambient, diffuse, and specular terms.</td><td>Base light, matte shading, and highlights together.</td><td>Simple, adjustable local shading model.</td><td>Approximates real light transport.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="topic-comparison-slide hidden" id="color-models-summary" aria-labelledby="color-models-summary-title">
+            <div class="topic-comparison-heading"><span>TOPIC REVIEW</span><h2 id="color-models-summary-title">Color Models · Comparison Table</h2><p>All four models describe color with different coordinates for different tasks.</p></div>
+            <div class="topic-comparison-table-wrap" role="region" aria-label="Scrollable color models comparison table" tabindex="0">
+              <table class="topic-comparison-table"><thead><tr><th>Model</th><th>Components</th><th>How it describes color</th><th>Common use</th><th>Key trade-off</th></tr></thead>
+                <tbody>
+                  <tr><th>RGB</th><td>Red, Green, Blue</td><td>Additive light; full intensity gives white.</td><td>Displays and digital images.</td><td>Channel values are direct, but brightness and hue are mixed together.</td></tr>
+                  <tr><th>YIQ</th><td>Luminance Y; chrominance I, Q</td><td>Separates brightness information from color information.</td><td>Television signal representation.</td><td>Useful separation, but I and Q are less intuitive to edit.</td></tr>
+                  <tr><th>HSV</th><td>Hue, Saturation, Value</td><td>Color family, vividness, and brightness.</td><td>Color picking and visual adjustment.</td><td>Easy to understand, but it is a transform of RGB rather than a display-primary model.</td></tr>
+                  <tr><th>CMY</th><td>Cyan, Magenta, Yellow</td><td>Subtractive inks absorb parts of white light; CMY = 1 − RGB.</td><td>Printing and color filters.</td><td>Mixing depends on ink and paper characteristics.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="topic-comparison-slide hidden" id="animation-summary" aria-labelledby="animation-summary-title">
+            <div class="topic-comparison-heading"><span>TOPIC REVIEW</span><h2 id="animation-summary-title">Key-Frame Animation · Comparison Table</h2><p>Key poses set the important moments; interpolation generates the motion between them.</p></div>
+            <div class="topic-comparison-table-wrap" role="region" aria-label="Scrollable key-frame animation comparison table" tabindex="0">
+              <table class="topic-comparison-table"><thead><tr><th>Frame type</th><th>How it is made</th><th>Role in the motion</th><th>Strength</th><th>Trade-off</th></tr></thead>
+                <tbody>
+                  <tr><th>Key-frame</th><td>Presenter sets an object pose or value at a chosen time.</td><td>Defines the important start, change, or end pose.</td><td>Few deliberate poses can describe the intended action.</td><td>Good timing depends on key placement.</td></tr>
+                  <tr><th>In-between frame</th><td>Generated by interpolation between key-frames.</td><td>Fills the time gap to make motion continuous.</td><td>A smooth sequence without manually setting every frame.</td><td>Result depends on interpolation and the surrounding keys.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
           <div class="teacher-tradeoffs" id="teacher-tradeoffs" aria-label="Topic advantages and disadvantages">
             <div class="teacher-tradeoff advantage"><strong>Advantage</strong><p id="teacher-advantage">Maps any 3D scene to a flat image with a clear rule.</p></div>
             <div class="teacher-tradeoff disadvantage"><strong>Disadvantage</strong><p id="teacher-disadvantage">Depth is reduced, so the image can hide how far apart points are.</p></div>
@@ -130,18 +220,24 @@
               <!-- Left Controls Sidebar -->
               <aside class="glass-panel sidebar-controls reveal" tabindex="0" role="region" aria-label="Scrollable module controls; scroll to reach every option">
                 <div class="panel-section">
-                  <div class="section-title">Step 1 · Choose Projection Type</div>
-                  <div class="segmented-4" id="proj-type-group">
-                    <button class="seg-btn active" data-proj="orthographic" data-tip="Parallel rays hit the screen at 90 degrees.">Orthographic</button>
+                  <div class="section-title">Step 1 · Choose Projection Family</div>
+                  <div class="segmented-2" id="proj-family-group" role="tablist" aria-label="Projection family">
+                    <button class="seg-btn active" id="tab-parallel-family" type="button" role="tab" aria-selected="true" data-family="parallel" data-tip="Use parallel projectors for technical views with consistent scale.">Parallel</button>
+                    <button class="seg-btn" id="tab-perspective-family" type="button" role="tab" aria-selected="false" data-family="perspective" data-tip="Use projectors that meet at a center of projection to show natural depth.">Perspective</button>
+                  </div>
+                </div>
+                <div class="panel-section" id="parallel-proj-types">
+                  <div class="section-title">Step 2 · Choose Parallel Type</div>
+                  <div class="segmented-3" id="proj-type-group" role="group" aria-label="Parallel projection type">
+                    <button class="seg-btn active" data-proj="orthographic" data-tip="Parallel rays hit the view plane at 90 degrees.">Orthographic</button>
                     <button class="seg-btn" data-proj="axonometric" data-tip="Parallel projection showing multiple principal axes.">Axonometric</button>
                     <button class="seg-btn" data-proj="oblique" data-tip="Parallel rays hit the screen at an angle so you see front + depth together.">Oblique</button>
-                    <button class="seg-btn" data-proj="perspective" data-tip="Rays meet at your eye (COP). Far objects look smaller — just like real life!">Perspective</button>
                   </div>
                 </div>
 
                 <!-- Orthographic Sub-controls -->
                 <div class="panel-section proj-subpanel" id="sub-orthographic">
-                  <div class="section-title">Step 2 · Pick Camera Angle</div>
+                  <div class="section-title">Step 3 · Pick Camera Angle</div>
                   <div class="btn-grid-4">
                     <button class="chip-btn active" data-ortho="iso" data-tip="Isometric: Tilted equally so you see 3 faces at once">Iso</button>
                     <button class="chip-btn" data-ortho="front" data-tip="Front View: Looks straight at the front wall">Front</button>
@@ -153,7 +249,7 @@
 
                 <!-- Oblique Sub-controls -->
                 <div class="panel-section proj-subpanel hidden" id="sub-oblique">
-                  <div class="section-title">Step 2 · Cavalier vs. Cabinet</div>
+                  <div class="section-title">Step 3 · Cavalier vs. Cabinet</div>
                   <div class="btn-grid-2">
                     <button class="chip-btn active" id="btn-cavalier" data-tip="Cavalier: Depth drawn at 100% full length (45° ray angle, f = 1)">Cavalier (f = 1)</button>
                     <button class="chip-btn" id="btn-cabinet" data-tip="Cabinet: Depth drawn at 50% half length (63.4° ray angle, f = 0.5)">Cabinet (f = 0.5)</button>
@@ -174,7 +270,7 @@
 
                 <!-- Perspective Sub-controls -->
                 <div class="panel-section proj-subpanel hidden" id="sub-perspective">
-                  <div class="section-title">Step 2 · Vanishing Points</div>
+                  <div class="section-title">Step 2 · Perspective Setup</div>
                   <div class="segmented-3" id="persp-points-group">
                     <button class="seg-btn active" data-vp="1" data-tip="1-Point: Only depth lines meet at 1 Vanishing Point">1-Point</button>
                     <button class="seg-btn" data-vp="2" data-tip="2-Point: Left &amp; right walls meet at 2 Horizon Vanishing Points">2-Point</button>
@@ -196,7 +292,7 @@
 
                 <!-- Visual Aids & Translation -->
                 <div class="panel-section">
-                  <div class="section-title">Step 3 · Visual Helpers &amp; Move</div>
+                  <div class="section-title">Step 4 · Visual Helpers &amp; Move</div>
                   <div class="toggle-list">
                     <label class="toggle-item" data-tip="Show dashed rays connecting 3D corners to the screen">
                       <input type="checkbox" id="toggle-rays" checked />
@@ -227,7 +323,7 @@
 
                 <!-- Matrix -->
                 <div class="panel-section">
-                  <div class="section-title">4×4 Projection Matrix</div>
+                  <div class="section-title">Projection Matrix</div>
                   <div id="proj-matrix-math" class="math-box"></div>
                   <div id="proj-formula-note" class="formula-sub"></div>
                 </div>
@@ -327,15 +423,7 @@
                 </div>
 
                 <div class="panel-section">
-                  <div class="section-title">Step 2 · Light Source Type</div>
-                  <div class="segmented-3" id="light-type-group">
-                    <button class="seg-btn active" data-ltype="point" data-tip="Point source used to explore ambient, diffuse, and specular reflection.">Point</button>
-                    <button class="seg-btn" data-ltype="warn" data-tip="Warn spotlight model: directed beam with angular falloff.">Warn Spotlight</button>
-                  </div>
-                  <div class="control-row compact hidden" id="warn-power-row">
-                    <label for="warn-power" data-tip="Warn angular exponent p controls spotlight falloff.">Warn exponent $p$ <span class="val-badge" id="warn-power-val">8</span></label>
-                    <input type="range" id="warn-power" min="1" max="32" step="1" value="8" />
-                  </div>
+                  <div class="section-title">Step 2 · Point Light Source</div>
                   <div class="control-row compact">
                     <label for="light-az" data-tip="Move light Left / Right around sphere">Light Angle <span class="val-badge" id="light-az-val">42°</span></label>
                     <input type="range" id="light-az" min="-180" max="180" step="1" value="42" />
@@ -433,7 +521,7 @@
                 <div class="glass-panel theory-sidebar" tabindex="0" role="region" aria-label="Scrollable illumination explanations and examples">
                   <div class="segmented-3" id="illum-info-tabs">
                     <button class="seg-btn active" data-itab="live" data-tip="Watch every step of the Phong formula update live">Live Steps</button>
-                    <button class="seg-btn" data-itab="notes" data-tip="Plain-language notes on the Phong and Warn models">Easy Notes</button>
+                    <button class="seg-btn" data-itab="notes" data-tip="Plain-language notes on the Phong reflection model">Easy Notes</button>
                     <button class="seg-btn" data-itab="problems" data-tip="Worked calculations for ambient, diffuse, and specular reflection">PDF Problems</button>
                   </div>
 
@@ -462,9 +550,8 @@
 
                   <!-- TAB 2: Teacher Notes & 3 Factors -->
                   <div id="illum-tab-notes" class="illum-tab-body hidden">
-                    <div class="section-title">Phong &amp; Warn Models</div>
-                    <ul class="bullet-notes"><li><strong>Phong:</strong> Ambient, diffuse, and specular reflection combined.</li><li><strong>Warn:</strong> A directed beam whose intensity changes with the angle from its axis.</li></ul>
-                    <div id="warn-eq-math" class="math-box"></div>
+                    <div class="section-title">Phong Reflection Model</div>
+                    <ul class="bullet-notes"><li><strong>Ambient:</strong> Adds a constant background contribution.</li><li><strong>Diffuse:</strong> Models matte reflection using the angle between the surface normal and light.</li><li><strong>Specular:</strong> Adds a view-dependent highlight.</li></ul>
 
 
                   </div>
@@ -520,11 +607,6 @@
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="glass-panel halftone-panel">
-              <div><span class="chip amber">HALFTONING &amp; DITHERING</span><h2>Tone from limited values</h2><p>Halftoning varies dot coverage. Dithering distributes limited pixel levels to suggest intermediate gray.</p></div>
-              <canvas id="halftone-canvas" width="720" height="220" aria-label="Interactive grayscale halftoning and dithering pattern"></canvas>
-              <div class="halftone-controls"><label>Technique <select id="halftone-mode" data-tip="Choose a tone pattern"><option value="halftone">Halftone dots</option><option value="ordered">Ordered dither</option><option value="threshold">Threshold</option></select></label><label>Pattern scale <input id="halftone-scale" type="range" min="4" max="18" step="1" value="9" data-tip="Change the size of the dots or dither cells"></label></div>
             </div>
           </section>
 
@@ -755,7 +837,7 @@
       <footer class="presenter-bar" id="presenter-bar">
         <button id="slide-prev" class="step-btn" data-tip="Previous Lesson (Left Arrow)">← Prev Lesson</button>
         <div class="slide-status">
-          <span class="slide-counter" id="slide-counter">1 / 17</span>
+          <span class="slide-counter" id="slide-counter">1 / 20</span>
           <span class="slide-title" id="slide-title">Before We Begin: What Is Projection?</span>
           <div class="slide-dots" id="slide-dots"></div>
         </div>
@@ -778,13 +860,12 @@
             </ul><h3>2. Illumination</h3><ul>
               <li>Ambient light: $I_{amb}=k_aI_a$.</li><li>Diffuse reflection: $I_d=k_dI_p\max(0,\mathbf N\cdot\mathbf L)$.</li>
               <li>Specular reflection and Phong model combine ambient, diffuse, and specular terms.</li>
-              <li>Warn model: directed source falloff; halftoning and dithering represent tones with patterns.</li>
             </ul></div>
             <div class="notes-col"><h3>3. Color Models</h3><ul>
               <li><strong>RGB:</strong> Additive red, green, and blue light.</li><li><strong>YIQ:</strong> Luminance $Y$ and chrominance $I,Q$.</li>
               <li><strong>HSV:</strong> Hue, saturation, and value.</li><li><strong>CMY:</strong> Subtractive cyan, magenta, and yellow; $CMY=1-RGB$.</li>
             </ul><h3>4. Key-frame Animation</h3><ul><li>Set key poses at selected times, then interpolate between them.</li></ul>
-            <h3>Presenter Shortcuts</h3><ul><li><kbd>←</kbd> / <kbd>→</kbd>: Step through 17 lessons</li><li><kbd>1</kbd>–<kbd>4</kbd>: Switch topics</li><li><kbd>T</kbd>: Guide · <kbd>H</kbd>: Hide UI · <kbd>F</kbd>: Fullscreen</li></ul></div>
+            <h3>Presenter Shortcuts</h3><ul><li><kbd>←</kbd> / <kbd>→</kbd>: Step through 20 lessons</li><li><kbd>1</kbd>–<kbd>4</kbd>: Switch topics</li><li><kbd>T</kbd>: Guide · <kbd>H</kbd>: Hide UI · <kbd>F</kbd>: Fullscreen</li></ul></div>
           </div>
         </div>
       </div>
