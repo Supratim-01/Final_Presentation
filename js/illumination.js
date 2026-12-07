@@ -439,7 +439,8 @@
     sharedUniforms.uShininess.value = state.n;
     sharedUniforms.uWarnPower.value = state.warnPower;
     document.getElementById('warn-power-row')?.classList.toggle('hidden', state.lightType !== 'warn');
-    document.getElementById('warn-power-val').textContent = `${state.warnPower}`;
+    const warnPowerValue = document.getElementById('warn-power-val');
+    if (warnPowerValue) warnPowerValue.textContent = `${state.warnPower}`;
     sharedUniforms.uUseAtten.value = state.useAttenuation;
 
     // Position light visual icon
